@@ -2,59 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6bcb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loan Payoff">
 <title>Loan Payoff &amp; Extra Payment Calculator</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--muted:#5d677a;--line:#dde2ea;--accent:#0b6bcb;--good:#178a4c;--warn:#b3261e;--base:#9aa3b2;--hl:#fff6d6;--th:#eef2f7}
 @media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e7ebf2;--muted:#9aa4b5;--line:#2d3440;--accent:#4ea1f5;--good:#43c07a;--warn:#ff7b72;--base:#6f7a8c;--hl:#3a3418;--th:#232a35}}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
-.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{font-size:1.5rem;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
 .card h2{font-size:1.05rem;margin:0 0 12px}
-label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
 input,select,button{font:inherit;color:var(--ink)}
-input[type=number],input[type=text],input[type=date],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+input[type=number],input[type=date],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input[type=date]{display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
+@media (prefers-color-scheme:dark){input[type=date]{color-scheme:dark}}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mp{display:grid;grid-template-columns:1.2fr 1fr;gap:6px}
-.radio{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
-.radio label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)}
-.btn{padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.radio{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.radio label{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;flex:1 1 140px;cursor:pointer}
+.radio input{width:18px;height:18px;accent-color:var(--accent)}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;touch-action:manipulation}
 .btn.ghost{background:transparent;color:var(--accent)}
-.btn.small{padding:4px 10px;font-size:.85rem}
-.lump{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-top:8px}
-.lump .x{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--warn)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.9rem}
+.btn.wide{width:100%}
+.lump{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end;margin-top:6px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.lump label{margin-top:6px}
+.lump .x{height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer;color:var(--warn);font-size:1rem}
 .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
 .err{color:var(--warn);font-weight:600;min-height:1em;margin-top:8px}
+.empty{color:var(--muted);padding:18px 4px;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .stat .k{font-size:.8rem;color:var(--muted)}
-.stat .v{font-size:1.25rem;font-weight:700;margin-top:2px}
+.stat .v{font-size:1.25rem;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
 .stat .s{font-size:.8rem;color:var(--muted)}
 .stat.good .v{color:var(--good)}
 .legend{display:flex;gap:16px;font-size:.85rem;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
 .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
 canvas{width:100%;display:block}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.toolbar select{width:auto}
-.tbl{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.toolbar select{width:auto;min-width:150px;flex:1 1 150px}
+.tbl{max-height:520px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th{position:sticky;top:0;background:var(--th);z-index:1}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 tr.lumprow td{background:var(--hl)}
+.jump{display:none}
+/* Tablet / phone */
+@media (max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .jump{display:block;margin-bottom:16px}
+}
+@media (max-width:560px){
+ .wrap{padding-top:14px}
+ h1{font-size:1.25rem}
+ .sub{font-size:.9rem;margin-bottom:12px}
+ .card{padding:14px 12px;border-radius:10px}
+ .stats{grid-template-columns:1fr 1fr;gap:8px}
+ .stat{padding:8px 10px}
+ .stat .v{font-size:1.05rem}
+ .lump{grid-template-columns:1fr 44px}
+ .lump .amt{grid-column:1 / span 2}
+ .lump .dt{grid-column:1}
+ .toolbar .btn{flex:1 1 auto}
+ .tbl{max-height:60vh}
+ table{font-size:.8rem}
+ th,td{padding:6px 8px}
+ /* hide "Total interest" column on small phones */
+ th:nth-child(8),td:nth-child(8){display:none}
+}
 @media print{
  body{background:#fff;color:#000}
- .inputs,.toolbar,.noprint{display:none!important}
+ .inputs,.toolbar,.jump,.noprint{display:none!important}
  .grid{grid-template-columns:1fr}
  .tbl{max-height:none;overflow:visible;border:none}
  .card{border:none;padding:0}
  th{position:static}
+ th:nth-child(8),td:nth-child(8){display:table-cell!important}
 }
 </style>
 </head>
@@ -68,9 +105,9 @@ tr.lumprow td{background:var(--hl)}
    <div class="card">
     <h2>Loan details</h2>
     <label for="bal">Current principal balance ($)</label>
-    <input id="bal" type="number" min="0" step="100" value="250000">
+    <input id="bal" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 250000">
     <label for="apr">Interest rate (APR %)</label>
-    <input id="apr" type="number" min="0" max="50" step="0.001" value="6.5">
+    <input id="apr" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="e.g. 6.5">
 
     <label>Monthly payment</label>
     <div class="radio">
@@ -79,11 +116,11 @@ tr.lumprow td{background:var(--hl)}
     </div>
     <div id="termBox">
      <label for="term">Remaining term (years)</label>
-     <input id="term" type="number" min="0.1" max="50" step="0.5" value="30">
+     <input id="term" type="number" inputmode="decimal" min="0.1" max="50" step="any" placeholder="e.g. 30">
     </div>
     <div id="payBox" hidden>
      <label for="pay">Monthly principal &amp; interest payment ($)</label>
-     <input id="pay" type="number" min="0" step="1" value="1580.18">
+     <input id="pay" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1580.18">
      <div class="hint">Use P&amp;I only. Leave out escrow (taxes/insurance).</div>
     </div>
 
@@ -96,26 +133,31 @@ tr.lumprow td{background:var(--hl)}
     <h2>Lump sum payment(s)</h2>
     <div id="lumps"></div>
     <button type="button" class="btn ghost small" id="addLump" style="margin-top:10px">+ Add lump sum</button>
+    <div class="hint">A lump sum is applied with the payment due in the same month as its date.</div>
    </div>
 
    <div class="card">
     <h2>Extra principal payments</h2>
     <label for="xm">Extra every month ($)</label>
-    <input id="xm" type="number" min="0" step="10" value="200">
-    <label>Starting</label>
-    <div class="mp" id="xmMP"></div>
+    <input id="xm" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    <label for="xs">Starting date</label>
+    <input id="xs" type="date">
+    <div class="hint">Leave blank to start with the first payment.</div>
 
     <label for="ya">Extra once a year ($)</label>
     <div class="row2">
-     <input id="ya" type="number" min="0" step="100" value="0" aria-label="Yearly extra amount">
+     <input id="ya" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Yearly extra amount">
      <select id="yaMonth" aria-label="Yearly extra month"></select>
     </div>
-    <div class="hint">e.g., a yearly bonus or tax refund.</div>
+    <div class="hint">e.g., a yearly bonus or tax refund, paid every year in the month you pick.</div>
     <div class="err" id="err" aria-live="polite"></div>
+    <button type="button" class="btn ghost small wide" id="clear" style="margin-top:12px">Clear all</button>
    </div>
+
+   <button type="button" class="btn wide jump" id="jump">See results ↓</button>
   </div>
 
-  <div>
+  <div id="results">
    <div class="card">
     <h2>Results</h2>
     <div class="stats" id="stats" aria-live="polite"></div>
@@ -145,7 +187,7 @@ tr.lumprow td{background:var(--hl)}
      <button type="button" class="btn ghost small" id="print">Print</button>
     </div>
     <div class="tbl"><table id="tbl"></table></div>
-    <p class="hint">Highlighted rows include a lump sum. Assumes a fixed rate, monthly payments, and interest calculated monthly on the remaining balance.</p>
+    <p class="hint">Swipe the table sideways on a phone to see all columns. Highlighted rows include a lump sum. Assumes a fixed rate, monthly payments, and interest calculated monthly on the remaining balance.</p>
    </div>
   </div>
  </div>
@@ -158,71 +200,88 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const r2=n=>Math.round(n*100)/100;
 const num=el=>{const v=parseFloat(String(el.value).replace(/[,$\s]/g,''));return isFinite(v)?v:0;};
+const blank=el=>String(el.value).trim()==='';
 const addM=(y,m,k)=>{const t=y*12+m+k;return {y:Math.floor(t/12),m:((t%12)+12)%12};};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const lbl=d=>MON[d.m]+' '+(d.day?d.day+', ':'')+d.y;
 const dur=n=>{const y=Math.floor(n/12),m=n%12;return (y?y+' yr ':'')+(m||!y?m+' mo':'').trim();};
+const isPhone=()=>window.matchMedia('(max-width:900px)').matches;
 
-const now=new Date(); const def=addM(now.getFullYear(),now.getMonth(),1);
-
-function monthPicker(host,y,m){
- host.innerHTML='';
- const s=document.createElement('select');s.setAttribute('aria-label','Month');
- MON.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;s.appendChild(o);});
- s.value=m;
- const yi=document.createElement('input');yi.type='number';yi.min=1950;yi.max=2100;yi.value=y;yi.setAttribute('aria-label','Year');
- host.appendChild(s);host.appendChild(yi);
- s.addEventListener('change',calc);yi.addEventListener('input',calc);
- return {get:()=>({y:Math.min(2100,Math.max(1950,Math.round(num(yi))||def.y)),m:parseInt(s.value,10)})};
-}
-
-// Start date
-const sdEl=$('sd');
-sdEl.value=def.y+'-'+String(def.m+1).padStart(2,'0')+'-01';
-sdEl.addEventListener('input',calc);sdEl.addEventListener('change',calc);
-function getStart(){
- const p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(sdEl.value);
+// Parse a yyyy-mm-dd value from a date picker
+function readDate(el){
+ const p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value);
  if(!p)return null;
  const y=+p[1],m=+p[2]-1,d=+p[3];
  if(y<1950||y>2100||m<0||m>11||d<1||d>31)return null;
  return {y,m,day:d};
 }
+const watch=el=>{el.addEventListener('input',calc);el.addEventListener('change',calc);};
 
-const xmMP=monthPicker($('xmMP'),def.y,def.m);
+const sdEl=$('sd');watch(sdEl);
+const xsEl=$('xs');watch(xsEl);
+
+(function(){const o0=document.createElement('option');o0.value='';o0.textContent='Month';$('yaMonth').appendChild(o0);})();
 MON.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('yaMonth').appendChild(o);});
-$('yaMonth').value=3;
 
 const lumps=[];
-function addLump(amt,y,m){
+let lid=0;
+function addLump(){
+ lid++;
  const row=document.createElement('div');row.className='lump';
- const a=document.createElement('div');a.innerHTML='<label>Amount ($)</label>';
- const ai=document.createElement('input');ai.type='number';ai.min=0;ai.step=100;ai.value=amt;a.appendChild(ai);
- const w=document.createElement('div');w.innerHTML='<label>Applied in</label>';
- const mpHost=document.createElement('div');mpHost.className='mp';w.appendChild(mpHost);
- const mp=monthPicker(mpHost,y,m);
+ const a=document.createElement('div');a.className='amt';
+ const al=document.createElement('label');al.textContent='Amount ($)';al.htmlFor='la'+lid;
+ const ai=document.createElement('input');ai.type='number';ai.inputMode='decimal';ai.min=0;ai.step='any';ai.placeholder='0';ai.id='la'+lid;
+ a.appendChild(al);a.appendChild(ai);
+ const w=document.createElement('div');w.className='dt';
+ const wl=document.createElement('label');wl.textContent='Date paid';wl.htmlFor='ld'+lid;
+ const di=document.createElement('input');di.type='date';di.id='ld'+lid;
+ w.appendChild(wl);w.appendChild(di);
  const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Remove lump sum');
  row.appendChild(a);row.appendChild(w);row.appendChild(x);
  $('lumps').appendChild(row);
- const obj={ai,mp,row};lumps.push(obj);
- ai.addEventListener('input',calc);
+ const obj={ai,di,row};lumps.push(obj);
+ ai.addEventListener('input',calc);watch(di);
  x.addEventListener('click',()=>{row.remove();lumps.splice(lumps.indexOf(obj),1);calc();});
 }
-addLump(10000,def.y,def.m);
-$('addLump').addEventListener('click',()=>{const s=getStart()||def;const d=addM(s.y,s.m,12);addLump(5000,d.y,d.m);calc();});
+addLump();
+$('addLump').addEventListener('click',()=>{addLump();calc();});
 
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{
+function setMode(){
  const pay=document.querySelector('input[name=mode]:checked').value==='pay';
- $('termBox').hidden=pay;$('payBox').hidden=!pay;calc();
-}));
+ $('termBox').hidden=pay;$('payBox').hidden=!pay;
+}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{setMode();calc();}));
 ['bal','apr','term','pay','xm','ya'].forEach(id=>$(id).addEventListener('input',calc));
 $('yaMonth').addEventListener('change',calc);
 $('scen').addEventListener('change',renderTable);
 $('view').addEventListener('change',renderTable);
 $('print').addEventListener('click',()=>window.print());
 $('csv').addEventListener('click',downloadCSV);
-window.addEventListener('resize',()=>{if(last)drawChart();});
+$('jump').addEventListener('click',()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}));
+$('clear').addEventListener('click',()=>{
+ ['bal','apr','term','pay','xm','ya','sd','xs'].forEach(id=>$(id).value='');
+ $('yaMonth').value='';
+ lumps.slice().forEach(l=>l.row.remove());lumps.length=0;addLump();
+ document.querySelector('input[name=mode][value=term]').checked=true;setMode();
+ calc();
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+let rt=null;
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(last)drawChart();else clearChart();},120);});
 
 let last=null;
+
+function chartH(){return isPhone()?220:280;}
+function clearChart(){
+ const c=$('chart'),h=chartH();c.width=c.clientWidth||300;c.height=h;c.style.height=h+'px';
+ c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+function showEmpty(msg){
+ last=null;
+ $('stats').innerHTML='<div class="empty" style="grid-column:1/-1">'+msg+'</div>';
+ clearChart();
+ $('tbl').innerHTML='<tbody><tr><td class="empty" style="text-align:center;white-space:normal">Your amortization schedule will appear here.</td></tr></tbody>';
+}
 
 function simulate(o,extras){
  const r=o.apr/1200;let bal=o.bal,cumI=0;const rows=[];
@@ -234,7 +293,7 @@ function simulate(o,extras){
   let extra=0,lump=0;
   if(extras){
    if(o.xm>0&&k>=o.xmK)extra+=o.xm;
-   if(o.ya>0&&d.m===o.yaM)extra+=o.ya;
+   if(o.ya>0&&o.yaM!==null&&d.m===o.yaM)extra+=o.ya;
    o.lumps.forEach(l=>{if(l.k===k)lump+=l.amt;});
    extra+=lump;
   }
@@ -249,27 +308,42 @@ function simulate(o,extras){
 
 function calc(){
  const err=$('err');err.textContent='';
+ const termMode=document.querySelector('input[name=mode]:checked').value==='term';
+ const need=[];
+ if(blank($('bal')))need.push('balance');
+ if(blank($('apr')))need.push('interest rate');
+ if(termMode?blank($('term')):blank($('pay')))need.push(termMode?'term':'monthly payment');
+ if(!sdEl.value)need.push('start date');
+ if(need.length){showEmpty('Enter your '+need.join(', ')+' to see results.');return;}
+
  const bal=Math.max(0,num($('bal'))),apr=Math.min(50,Math.max(0,num($('apr'))));
  const r=apr/1200;
- const st=getStart();
- if(!st){err.textContent='Enter a valid start date.';return;}
+ const st=readDate(sdEl);
+ if(!st){err.textContent='Enter a valid start date.';showEmpty('Waiting for a valid start date.');return;}
+ if(bal<=0){err.textContent='Enter a balance greater than $0.';showEmpty('Waiting for a valid balance.');return;}
  const kOf=d=>(d.y*12+d.m)-(st.y*12+st.m)+1;
- if(bal<=0){err.textContent='Enter a balance greater than $0.';return;}
  let pay;
- if(document.querySelector('input[name=mode]:checked').value==='term'){
+ if(termMode){
   const n=Math.round(Math.max(0,num($('term')))*12);
-  if(n<1){err.textContent='Enter a remaining term of at least 1 month.';return;}
+  if(n<1){err.textContent='Enter a remaining term of at least 1 month.';showEmpty('Waiting for a valid term.');return;}
   pay=r===0?bal/n:bal*r/(1-Math.pow(1+r,-n));
   pay=Math.ceil(pay*100)/100;
  }else{
   pay=Math.max(0,num($('pay')));
-  if(pay<=r2(bal*r)){err.textContent='Payment must be more than the first month\'s interest ('+money(r2(bal*r))+').';return;}
+  if(pay<=r2(bal*r)){err.textContent='Payment must be more than the first month\'s interest ('+money(r2(bal*r))+').';showEmpty('Waiting for a valid payment.');return;}
  }
- const xmK=Math.max(1,kOf(xmMP.get()));
- const ls=[];let skipped=0;
- lumps.forEach(l=>{const a=Math.max(0,num(l.ai));const k=kOf(l.mp.get());if(a>0){if(k<1)skipped++;else ls.push({amt:a,k});}});
- if(skipped)err.textContent=skipped+' lump sum(s) dated before the start date were ignored.';
- const o={bal,apr,pay,sy:st.y,sm:st.m,sd:st.day,xm:Math.max(0,num($('xm'))),xmK,ya:Math.max(0,num($('ya'))),yaM:parseInt($('yaMonth').value,10),lumps:ls};
+ const notes=[];
+ const xs=readDate(xsEl);
+ if(xsEl.value&&!xs)notes.push('Extra-payment starting date is not valid.');
+ const xmK=xs?Math.max(1,kOf(xs)):1;
+ const ls=[];let skipped=0,undated=0;
+ lumps.forEach(l=>{const a=Math.max(0,num(l.ai));if(a<=0)return;const d=readDate(l.di);if(!d){undated++;return;}const k=kOf(d);if(k<1)skipped++;else ls.push({amt:a,k});});
+ if(undated)notes.push(undated+' lump sum(s) need a date.');
+ if(skipped)notes.push(skipped+' lump sum(s) dated before the start date were ignored.');
+ const ya=Math.max(0,num($('ya')));const yaM=$('yaMonth').value===''?null:parseInt($('yaMonth').value,10);
+ if(ya>0&&yaM===null)notes.push('Pick a month for the yearly extra payment.');
+ err.textContent=notes.join(' ');
+ const o={bal,apr,pay,sy:st.y,sm:st.m,sd:st.day,xm:Math.max(0,num($('xm'))),xmK,ya,yaM,lumps:ls};
  const base=simulate(o,false),plan=simulate(o,true);
  last={o,base,plan};
  renderStats();drawChart();renderTable();
@@ -281,14 +355,14 @@ function renderStats(){
  const ext=r2(plan.reduce((s,x)=>s+x.extra,0));
  const saved=base.length-plan.length;
  const cards=[
-  ['Start date',lbl(base[0].d),'First payment'],
-  ['Monthly P&I payment',money(o.pay),''],
-  ['Original payoff',lbl(base[base.length-1].d),dur(base.length)+' of payments'],
   ['New payoff',lbl(plan[plan.length-1].d),dur(plan.length)+' of payments','good'],
   ['Time saved',saved>0?dur(saved):'0 mo',base.length+' → '+plan.length+' payments','good'],
+  ['Interest saved',money(r2(bI-pI)),'','good'],
+  ['Monthly P&I payment',money(o.pay),''],
+  ['Start date',lbl(base[0].d),'First payment'],
+  ['Original payoff',lbl(base[base.length-1].d),dur(base.length)+' of payments'],
   ['Interest (original)',money(bI),''],
   ['Interest (with extras)',money(pI),''],
-  ['Interest saved',money(r2(bI-pI)),'','good'],
   ['Total extra principal',money(ext),'']
  ];
  $('stats').innerHTML=cards.map(c=>'<div class="stat '+(c[3]||'')+'"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div><div class="s">'+c[2]+'</div></div>').join('');
@@ -296,24 +370,26 @@ function renderStats(){
 
 function drawChart(){
  const {o,base,plan}=last;
- const c=$('chart'),w=c.clientWidth||600,h=280,dpr=window.devicePixelRatio||1;
+ const c=$('chart'),w=c.clientWidth||300,h=chartH(),dpr=window.devicePixelRatio||1;
  c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const cs=getComputedStyle(document.documentElement);
  const col=v=>cs.getPropertyValue(v).trim();
- const L=62,R=14,T=12,B=30,n=base.length,max=o.bal;
+ const L=w<420?44:62,R=10,T=12,B=28,n=base.length,max=o.bal;
  const X=k=>L+k/n*(w-L-R),Y=b=>T+(1-b/max)*(h-T-B);
  g.font='11px Segoe UI, system-ui, sans-serif';g.fillStyle=col('--muted');g.strokeStyle=col('--line');g.lineWidth=1;
  const short=b=>b>=1e6?'$'+(b/1e6).toFixed(1)+'M':b>=1e3?'$'+Math.round(b/1e3)+'k':'$'+Math.round(b);
  g.textAlign='right';g.textBaseline='middle';
  for(let i=0;i<=4;i++){const b=max*i/4,y=Y(b);g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillText(short(b),L-6,y);}
- const yrs=n/12,step=Math.max(1,Math.ceil(yrs/Math.max(2,Math.floor((w-L-R)/60))));
+ const yrs=n/12,step=Math.max(1,Math.ceil(yrs/Math.max(2,Math.floor((w-L-R)/48))));
  g.textAlign='center';g.textBaseline='top';
- base.forEach(r=>{if(r.d.m===0&&(r.d.y-base[0].d.y)%step===0){g.fillText(r.d.y,X(r.k-1),h-B+8);}});
- const line=(rows,color,wd)=>{g.strokeStyle=color;g.lineWidth=wd;g.beginPath();g.moveTo(X(0),Y(o.bal));rows.forEach(r=>g.lineTo(X(r.k),Y(r.bal)));g.stroke();};
+ base.forEach(r=>{if(r.d.m===0&&(r.d.y-base[0].d.y)%step===0){g.fillText(w<420?"'"+String(r.d.y).slice(2):r.d.y,X(r.k-1),h-B+8);}});
+ const line=(rows,color,wd)=>{g.strokeStyle=color;g.lineWidth=wd;g.lineJoin='round';g.beginPath();g.moveTo(X(0),Y(o.bal));rows.forEach(r=>g.lineTo(X(r.k),Y(r.bal)));g.stroke();};
  line(base,col('--base'),2);line(plan,col('--accent'),2.5);
  const px=X(plan.length);g.setLineDash([4,4]);g.strokeStyle=col('--good');g.lineWidth=1;g.beginPath();g.moveTo(px,T);g.lineTo(px,h-B);g.stroke();g.setLineDash([]);
- g.fillStyle=col('--good');g.textAlign=px>w-140?'right':'left';g.textBaseline='top';g.fillText('Paid off '+lbl(plan[plan.length-1].d),px+(px>w-140?-6:6),T+2);
+ const txt='Paid off '+lbl(plan[plan.length-1].d);const tw=g.measureText(txt).width;
+ const right=px+6+tw>w-R;
+ g.fillStyle=col('--good');g.textAlign=right?'right':'left';g.textBaseline='top';g.fillText(txt,right?px-6:px+6,T+2);
 }
 
 function yearly(rows){
@@ -342,7 +418,7 @@ function renderTable(){
 }
 
 function downloadCSV(){
- if(!last)return;
+ if(!last){$('err').textContent='Enter your loan details first.';return;}
  const t=tableData();
  const lines=[t.head.join(',')].concat(t.body.map(b=>b.c.map((v,i)=>i>=2?v.toFixed(2):'"'+v+'"').join(',')));
  const blob=new Blob([lines.join('\r\n')],{type:'text/csv'});
